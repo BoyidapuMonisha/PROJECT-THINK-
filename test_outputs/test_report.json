@@ -1,0 +1,179 @@
+{
+  "test_suite": "Output Generation Test Suite",
+  "timestamp": "2026-02-19T13:42:00.703976",
+  "total_tests": 5,
+  "passed_tests": 5,
+  "failed_tests": 0,
+  "test_results": [
+    {
+      "test": "Output Format Validation",
+      "passed": true,
+      "output": {
+        "submission_id": "S103",
+        "plagiarism_risk": "22%",
+        "feedback_summary": "The explanation lacks depth in section 2.",
+        "score": 68,
+        "status": "evaluated",
+        "student_id": "student_1",
+        "student_name": "Test Student 1",
+        "assignment_id": "ASSIGN001",
+        "assignment_title": "Research Paper Assignment",
+        "created_at": "2026-02-19T13:42:00.706883",
+        "evaluated_at": "2026-02-19T13:42:00.706895"
+      }
+    },
+    {
+      "test": "Output Field Types",
+      "passed": true,
+      "output": {
+        "submission_id": "S104",
+        "plagiarism_risk": "15%",
+        "feedback_summary": "Excellent work!",
+        "score": 85,
+        "status": "evaluated",
+        "student_id": "student_2",
+        "student_name": "Test Student 2",
+        "assignment_id": "ASSIGN001",
+        "assignment_title": "Research Paper Assignment",
+        "created_at": "2026-02-19T13:42:00.711992",
+        "evaluated_at": "2026-02-19T13:42:00.712071"
+      }
+    },
+    {
+      "test": "Score Range Validation",
+      "passed": true,
+      "scores_tested": [
+        0,
+        45,
+        68,
+        90,
+        100
+      ]
+    },
+    {
+      "test": "Plagiarism Format Validation",
+      "passed": true,
+      "tested_formats": 8
+    },
+    {
+      "test": "Batch Output Generation",
+      "passed": true,
+      "batch_size": 5,
+      "batch_data": {
+        "assignment_id": "ASSIGN001",
+        "assignment_title": "Research Paper Assignment",
+        "total_submissions": 5,
+        "evaluated_count": 5,
+        "outputs": [
+          {
+            "submission_id": "S100",
+            "plagiarism_risk": "0%",
+            "feedback_summary": "Feedback for submission S100",
+            "score": 18,
+            "status": "evaluated",
+            "student_id": "student_0",
+            "student_name": "Test Student 0",
+            "assignment_id": "ASSIGN001",
+            "assignment_title": "Research Paper Assignment",
+            "created_at": "2026-02-19T13:42:00.722590",
+            "evaluated_at": "2026-02-19T13:42:00.722603"
+          },
+          {
+            "submission_id": "S101",
+            "plagiarism_risk": "20%",
+            "feedback_summary": "Feedback for submission S101",
+            "score": 36,
+            "status": "evaluated",
+            "student_id": "student_1",
+            "student_name": "Test Student 1",
+            "assignment_id": "ASSIGN001",
+            "assignment_title": "Research Paper Assignment",
+            "created_at": "2026-02-19T13:42:00.722616",
+            "evaluated_at": "2026-02-19T13:42:00.722619"
+          },
+          {
+            "submission_id": "S102",
+            "plagiarism_risk": "40%",
+            "feedback_summary": "Feedback for submission S102",
+            "score": 54,
+            "status": "evaluated",
+            "student_id": "student_2",
+            "student_name": "Test Student 2",
+            "assignment_id": "ASSIGN001",
+            "assignment_title": "Research Paper Assignment",
+            "created_at": "2026-02-19T13:42:00.722624",
+            "evaluated_at": "2026-02-19T13:42:00.722626"
+          },
+          {
+            "submission_id": "S103",
+            "plagiarism_risk": "60%",
+            "feedback_summary": "Feedback for submission S103",
+            "score": 72,
+            "status": "evaluated",
+            "student_id": "student_3",
+            "student_name": "Test Student 3",
+            "assignment_id": "ASSIGN001",
+            "assignment_title": "Research Paper Assignment",
+            "created_at": "2026-02-19T13:42:00.722630",
+            "evaluated_at": "2026-02-19T13:42:00.722632"
+          },
+          {
+            "submission_id": "S104",
+            "plagiarism_risk": "80%",
+            "feedback_summary": "Feedback for submission S104",
+            "score": 90,
+            "status": "evaluated",
+            "student_id": "student_4",
+            "student_name": "Test Student 4",
+            "assignment_id": "ASSIGN001",
+            "assignment_title": "Research Paper Assignment",
+            "created_at": "2026-02-19T13:42:00.722637",
+            "evaluated_at": "2026-02-19T13:42:00.722639"
+          }
+        ],
+        "generated_at": "2026-02-19T13:42:00.722644"
+      }
+    }
+  ],
+  "sample_outputs": [
+    {
+      "submission_id": "S103",
+      "plagiarism_risk": "22%",
+      "feedback_summary": "The explanation lacks depth in section 2.",
+      "score": 68,
+      "status": "evaluated",
+      "student_id": "student_1",
+      "student_name": "Test Student 1",
+      "assignment_id": "ASSIGN001",
+      "assignment_title": "Research Paper Assignment",
+      "created_at": "2026-02-19T13:42:00.706883",
+      "evaluated_at": "2026-02-19T13:42:00.706895"
+    },
+    {
+      "submission_id": "S104",
+      "plagiarism_risk": "15%",
+      "feedback_summary": "Excellent work!",
+      "score": 85,
+      "status": "evaluated",
+      "student_id": "student_2",
+      "student_name": "Test Student 2",
+      "assignment_id": "ASSIGN001",
+      "assignment_title": "Research Paper Assignment",
+      "created_at": "2026-02-19T13:42:00.711992",
+      "evaluated_at": "2026-02-19T13:42:00.712071"
+    },
+    {
+      "submission_id": "S105",
+      "plagiarism_risk": "10%",
+      "feedback_summary": "Very poor submission",
+      "score": 0,
+      "status": "evaluated",
+      "student_id": "student_0",
+      "student_name": "Test Student 0",
+      "assignment_id": "ASSIGN001",
+      "assignment_title": "Research Paper Assignment",
+      "created_at": "2026-02-19T13:42:00.716637",
+      "evaluated_at": "2026-02-19T13:42:00.716649"
+    }
+  ]
+}
