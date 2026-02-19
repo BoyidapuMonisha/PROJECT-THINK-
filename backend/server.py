@@ -61,6 +61,86 @@ class InMemoryStorage:
 
 in_memory = InMemoryStorage()
 
+# If MongoDB isn't available, provide async in-memory collection shims
+if not MONGODB_AVAILABLE:
+    from types import SimpleNamespace
+
+    class InMemoryCollection:
+        def __init__(self, storage: dict):
+            self.storage = storage
+
+        async def find_one(self, query, projection=None):
+            if not query:
+                return None
+            if "email" in query:
+                return self.storage.get(query["email"])
+            if "id" in query:
+                for v in self.storage.values():
+                    if v.get("id") == query["id"]:
+                        return v
+            return None
+
+        async def insert_one(self, doc: dict):
+            # prefer email as key for users, otherwise id
+            key = doc.get("email") or doc.get("id")
+            if not key:
+                # fallback to generated id
+                key = str(uuid.uuid4())
+                doc.setdefault("id", key)
+            self.storage[key] = doc
+
+        def find(self, query=None, projection=None):
+            query = query or {}
+            results = []
+            for v in self.storage.values():
+                match = True
+                for k, val in query.items():
+                    if isinstance(val, dict):
+                        # support $ne and $in
+                        if "$ne" in val:
+                            if v.get(k) == val["$ne"]:
+                                match = False
+                                break
+                        if "$in" in val:
+                            if v.get(k) not in val["$in"]:
+                                match = False
+                                break
+                    else:
+                        if v.get(k) != val:
+                            match = False
+                            break
+                if match:
+                    results.append(v)
+
+            class Cursor:
+                def __init__(self, items):
+                    self._items = items
+
+                async def to_list(self, n: int):
+                    return self._items[:n]
+
+            return Cursor(results)
+
+        async def update_one(self, filter_q: dict, update: dict):
+            item = None
+            if "id" in filter_q:
+                for v in self.storage.values():
+                    if v.get("id") == filter_q["id"]:
+                        item = v
+                        break
+            if item and "$set" in update:
+                item.update(update["$set"])
+
+        async def count_documents(self, query: dict):
+            items = await self.find(query).to_list(1000)
+            return len(items)
+
+    db = SimpleNamespace(
+        users=InMemoryCollection(in_memory.users),
+        assignments=InMemoryCollection(in_memory.assignments),
+        submissions=InMemoryCollection(in_memory.submissions),
+    )
+
 # JWT Config
 JWT_SECRET = os.environ.get('JWT_SECRET', 'default-secret-key')
 JWT_ALGORITHM = "HS256"
@@ -160,54 +240,95 @@ def create_token(user_id: str, role: str) -> str:
 
 async def db_find_user(email: str = None, user_id: str = None):
     """Find user by email or id from either MongoDB or in-memory storage"""
+    global MONGODB_AVAILABLE, db, client
     if MONGODB_AVAILABLE:
-        if email:
-            return await db.users.find_one({"email": email})
-        elif user_id:
-            return await db.users.find_one({"id": user_id}, {"_id": 0})
-    else:
-        if email:
-            return in_memory.users.get(email)
-        elif user_id:
-            for u in in_memory.users.values():
-                if u["id"] == user_id:
-                    return u
+        try:
+            if email:
+                return await db.users.find_one({"email": email})
+            elif user_id:
+                return await db.users.find_one({"id": user_id}, {"_id": 0})
+        except Exception as e:
+            logger.warning(f"MongoDB operation failed, falling back to in-memory: {e}")
+            # mark unavailable and fall through to in-memory
+            MONGODB_AVAILABLE = False
+            client = None
+            db = None
+    # in-memory fallback
+    if email:
+        return in_memory.users.get(email)
+    elif user_id:
+        for u in in_memory.users.values():
+            if u["id"] == user_id:
+                return u
     return None
 
 async def db_insert_user(user_doc: dict):
     """Insert user document into either MongoDB or in-memory storage"""
+    global MONGODB_AVAILABLE, db, client
     if MONGODB_AVAILABLE:
-        await db.users.insert_one(user_doc)
-    else:
-        in_memory.users[user_doc["email"]] = user_doc
+        try:
+            await db.users.insert_one(user_doc)
+            return
+        except Exception as e:
+            logger.warning(f"MongoDB insert failed, falling back to in-memory: {e}")
+            MONGODB_AVAILABLE = False
+            client = None
+            db = None
+    in_memory.users[user_doc["email"]] = user_doc
 
 async def db_find_assignment(assignment_id: str):
     """Find assignment by id"""
+    global MONGODB_AVAILABLE, db, client
     if MONGODB_AVAILABLE:
-        return await db.assignments.find_one({"id": assignment_id}, {"_id": 0})
-    else:
-        return in_memory.assignments.get(assignment_id)
+        try:
+            return await db.assignments.find_one({"id": assignment_id}, {"_id": 0})
+        except Exception as e:
+            logger.warning(f"MongoDB operation failed, falling back to in-memory: {e}")
+            MONGODB_AVAILABLE = False
+            client = None
+            db = None
+    return in_memory.assignments.get(assignment_id)
 
 async def db_insert_assignment(assignment_doc: dict):
     """Insert assignment document"""
+    global MONGODB_AVAILABLE, db, client
     if MONGODB_AVAILABLE:
-        await db.assignments.insert_one(assignment_doc)
-    else:
-        in_memory.assignments[assignment_doc["id"]] = assignment_doc
+        try:
+            await db.assignments.insert_one(assignment_doc)
+            return
+        except Exception as e:
+            logger.warning(f"MongoDB insert failed, falling back to in-memory: {e}")
+            MONGODB_AVAILABLE = False
+            client = None
+            db = None
+    in_memory.assignments[assignment_doc["id"]] = assignment_doc
 
 async def db_find_submission(submission_id: str):
     """Find submission by id"""
+    global MONGODB_AVAILABLE, db, client
     if MONGODB_AVAILABLE:
-        return await db.submissions.find_one({"id": submission_id}, {"_id": 0})
-    else:
-        return in_memory.submissions.get(submission_id)
+        try:
+            return await db.submissions.find_one({"id": submission_id}, {"_id": 0})
+        except Exception as e:
+            logger.warning(f"MongoDB operation failed, falling back to in-memory: {e}")
+            MONGODB_AVAILABLE = False
+            client = None
+            db = None
+    return in_memory.submissions.get(submission_id)
 
 async def db_insert_submission(submission_doc: dict):
     """Insert submission document"""
+    global MONGODB_AVAILABLE, db, client
     if MONGODB_AVAILABLE:
-        await db.submissions.insert_one(submission_doc)
-    else:
-        in_memory.submissions[submission_doc["id"]] = submission_doc
+        try:
+            await db.submissions.insert_one(submission_doc)
+            return
+        except Exception as e:
+            logger.warning(f"MongoDB insert failed, falling back to in-memory: {e}")
+            MONGODB_AVAILABLE = False
+            client = None
+            db = None
+    in_memory.submissions[submission_doc["id"]] = submission_doc
 
 async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(security)):
     try:
@@ -739,7 +860,13 @@ app.add_middleware(
 
 @app.on_event("shutdown")
 async def shutdown_db_client():
-    client.close()
+    if client:
+        client.close()
+
+
+@app.get("/")
+async def home():
+    return {"message": "Hello"}
 
 class EvaluationOutput(BaseModel):
     submission_id: str
